@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/ui/logo";
-import { btnAccent } from "@/components/ui/badge";
+import AuthMenu from "@/components/auth/auth-menu";
 
 const navLinks = [
   { href: "/", label: "Accueil" },
@@ -42,9 +42,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="hidden md:block">
-          <Link href="/contact" className={btnAccent}>
-            Devenir fournisseur
-          </Link>
+          <AuthMenu />
         </div>
         <button
           type="button"
@@ -89,13 +87,9 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/contact"
-              onClick={() => setOpen(false)}
-              className={`${btnAccent} mt-2`}
-            >
-              Devenir fournisseur
-            </Link>
+            <div className="mt-2 md:hidden">
+              <AuthMenu />
+            </div>
           </div>
         </nav>
       )}

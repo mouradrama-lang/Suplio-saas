@@ -6,6 +6,19 @@ export type SupplierType =
 
 export type VerificationStatus = "verified" | "pending";
 
+export type UserRole = "buyer" | "supplier" | "admin";
+
+export interface Profile {
+  id: string;
+  role: UserRole;
+  full_name: string | null;
+  company_name: string | null;
+  phone: string | null;
+  wilaya: string | null;
+  commune: string | null;
+  created_at: string;
+}
+
 export interface Category {
   slug: string;
   name: string;
