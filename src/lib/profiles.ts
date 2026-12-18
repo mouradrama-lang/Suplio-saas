@@ -1,18 +1,8 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "./types";
 
-type SupabaseLike = {
-  from: (table: string) => {
-    select: (columns: string) => {
-      eq: (column: string, value: string) => {
-        maybeSingle: () => Promise<{ data: Profile | null }>;
-      };
-    };
-    insert: (values: Record<string, unknown>) => Promise<{ error: unknown }>;
-  };
-};
-
 export async function getProfileById(
-  supabase: SupabaseLike,
+  supabase: SupabaseClient,
   userId: string,
 ): Promise<Profile | null> {
   const { data } = await supabase
@@ -20,12 +10,12 @@ export async function getProfileById(
     .select("*")
     .eq("id", userId)
     .maybeSingle();
-  return data;
+  return (data as Profile | null) ?? null;
 }
 
 export async function ensureProfile(
-  supabase: SupabaseLike,
-  user: { id: string; email?: string; user_metadata?: Record<string, string | undefined> },
+  supabase: SupabaseClient,
+  user: { id: string; user_metadata?: Record<string, string | undefined> },
 ): Promise<Profile | null> {
   const existing = await getProfileById(supabase, user.id);
   if (existing) return existing;
