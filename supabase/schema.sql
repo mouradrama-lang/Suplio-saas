@@ -17,14 +17,17 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Lecture de son propre profil" on public.profiles;
 create policy "Lecture de son propre profil"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "Creation de son propre profil" on public.profiles;
 create policy "Creation de son propre profil"
   on public.profiles for insert
   with check (auth.uid() = id);
 
+drop policy if exists "Modification de son propre profil" on public.profiles;
 create policy "Modification de son propre profil"
   on public.profiles for update
   using (auth.uid() = id);
