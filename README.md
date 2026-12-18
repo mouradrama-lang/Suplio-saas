@@ -68,6 +68,19 @@ src/
 └── lib/                  Types métier, données de démo, formatage, wilayas
 ```
 
+## Authentification (phase 4)
+
+- **Supabase Auth** avec rôles `buyer` / `supplier` / `admin` stockés dans la
+  table `public.profiles` (créée par le trigger `on_auth_user_created`).
+- Schéma de base : `supabase/schema.sql` — à exécuter une fois dans
+  Supabase → SQL Editor.
+- Pages : `/inscription` (choix Acheteur/Fournisseur), `/connexion`,
+  `/auth/callback` (confirmation e-mail), espaces protégés `/acheteur` et
+  `/vendeur` (redirection côté serveur si non connecté).
+- Sessions gérées par `@supabase/ssr` (middleware `src/middleware.ts`).
+- **RLS activée** : chaque utilisateur ne lit et ne modifie que son propre
+  profil. L'isolation des données entre vendeurs sera renforcée en phase 6.
+
 ## Sécurité
 
 - Aucune clé secrète dans le code : variables d'environnement uniquement

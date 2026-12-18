@@ -7,8 +7,8 @@ Suivi d'avancement des phases de développement.
 | 1. Audit et préparation | Audit du dépôt, architecture, feuille de route | ✅ Terminée |
 | 2. Fondations | Next.js + TypeScript + Tailwind, design system, composants | ✅ Terminée |
 | 3. Interface publique | Accueil, catégories, catalogue, recherche, fiches produits, fournisseurs | ✅ Terminée (données de démo) |
-| 4. Authentification | Comptes acheteurs/vendeurs, rôles, profils (Supabase Auth) | ⏭️ Suivante |
-| 5. Marketplace | Catalogue dynamique, gestion produits/vendeurs, recherche réelle | À venir |
+| 4. Authentification | Comptes acheteurs/vendeurs, rôles, profils (Supabase Auth) | ✅ Terminée (démo) |
+| 5. Marketplace | Catalogue dynamique, gestion produits/vendeurs, recherche réelle | ⏭️ Suivante |
 | 6. Transactions | Panier multi-vendeurs, commandes + sous-commandes, COD, livraison | À venir |
 | 7. Administration | Gestion utilisateurs, vérification fournisseurs, modération, stats | À venir |
 | 8. Qualité | Tests fonctionnels/sécurité/responsive, documentation, déploiement | À venir |
@@ -16,9 +16,10 @@ Suivi d'avancement des phases de développement.
 
 ## Notes d'architecture pour les phases suivantes
 
-- **Authentification (phase 4)** : Supabase Auth avec rôles `buyer`,
-  `supplier`, `admin`. Les pages publiques restent accessibles sans compte ;
-  les espaces acheteur/vendeur/admin seront protégés côté serveur.
+- **Authentification (phase 4)** : ✅ Supabase Auth avec rôles `buyer`,
+  `supplier`, `admin` (`public.profiles` + trigger + RLS, voir
+  `supabase/schema.sql`). Middleware de session, pages `/inscription` et
+  `/connexion`, espaces `/acheteur` et `/vendeur` protégés côté serveur.
 - **Transactions (phase 6)** : règle métier clé — panier multi-vendeurs avec
   une commande globale et une sous-commande indépendante par vendeur (montant,
   produits, frais de livraison et suivi propres). Isolation stricte des
