@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileById } from "@/lib/profiles";
+import { getProfileById, ensureProfile } from "@/lib/profiles";
 
 export const metadata: Metadata = {
   title: "Mon espace acheteur",
@@ -22,7 +22,7 @@ export default async function BuyerDashboardPage() {
 
   if (!user) redirect("/connexion");
 
-  const profile = await getProfileById(supabase, user.id);
+  const profile = (await getProfileById(supabase, user.id)) ?? (await ensureProfile(supabase, user));
   if (profile?.role === "supplier") redirect("/vendeur");
 
   return (

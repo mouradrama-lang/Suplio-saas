@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileById } from "@/lib/profiles";
+import { getProfileById, ensureProfile } from "@/lib/profiles";
 import { Chip } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default async function SupplierDashboardPage() {
 
   if (!user) redirect("/connexion");
 
-  const profile = await getProfileById(supabase, user.id);
+  const profile = (await getProfileById(supabase, user.id)) ?? (await ensureProfile(supabase, user));
   if (profile && profile.role !== "supplier" && profile.role !== "admin") {
     redirect("/acheteur");
   }
