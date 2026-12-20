@@ -39,6 +39,12 @@ create table if not exists public.products (
 create index if not exists products_category_idx on public.products (category_slug);
 create index if not exists products_supplier_idx on public.products (supplier_id);
 
+-- 3. Privilèges des rôles Supabase
+grant select on public.products to anon, authenticated;
+grant select on public.suppliers to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant insert, update, delete on public.suppliers to authenticated;
+
 -- 3. Sécurité RLS
 alter table public.suppliers enable row level security;
 alter table public.products enable row level security;
