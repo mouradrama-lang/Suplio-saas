@@ -32,6 +32,7 @@ export interface TieredPrice {
 }
 
 export interface Supplier {
+  id: string;
   slug: string;
   name: string;
   type: SupplierType;
@@ -43,16 +44,17 @@ export interface Supplier {
 }
 
 export interface Product {
+  id: string;
   slug: string;
   name: string;
-  brand: string;
-  reference: string;
+  brand: string | null;
+  reference: string | null;
   categorySlug: string;
-  supplierSlug: string;
-  description: string;
+  description: string | null;
   unit: string;
   price: number;
   tiers: TieredPrice[];
   minOrder: number;
   inStock: boolean;
+  supplier?: Supplier | null;
 }

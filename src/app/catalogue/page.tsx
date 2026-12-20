@@ -1,9 +1,12 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import SearchBar from "@/components/search/search-bar";
 import ProductCard from "@/components/product/product-card";
 import { Chip } from "@/components/ui/badge";
-import { categories, searchProducts } from "@/lib/demo-data";
+import { categories } from "@/lib/categories";
+import { listProducts } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Catalogue",
@@ -17,7 +20,10 @@ export default async function CataloguePage({
   searchParams: Promise<{ q?: string; categorie?: string }>;
 }) {
   const { q = "", categorie = "" } = await searchParams;
-  const results = searchProducts(q, categorie || undefined);
+  const results = await listProducts({
+    query: q,
+    categorySlug: categorie || undefined,
+  });
   const activeCategory = categories.find((c) => c.slug === categorie);
 
   return (
@@ -69,7 +75,7 @@ export default async function CataloguePage({
       {results.length > 0 ? (
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
           {results.map((product) => (
-            <ProductCard key={product.slug} product={product} />
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (

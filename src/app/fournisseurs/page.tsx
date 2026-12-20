@@ -1,7 +1,9 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import SearchBar from "@/components/search/search-bar";
 import SupplierCard from "@/components/supplier/supplier-card";
-import { searchSuppliers } from "@/lib/demo-data";
+import { listSuppliers } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Fournisseurs",
@@ -15,7 +17,7 @@ export default async function SuppliersPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q = "" } = await searchParams;
-  const results = searchSuppliers(q);
+  const suppliers = await listSuppliers(q);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -33,10 +35,10 @@ export default async function SuppliersPage({
         />
       </div>
 
-      {results.length > 0 ? (
+      {suppliers.length > 0 ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {results.map((supplier) => (
-            <SupplierCard key={supplier.slug} supplier={supplier} />
+          {suppliers.map((supplier) => (
+            <SupplierCard key={supplier.id} supplier={supplier} />
           ))}
         </div>
       ) : (

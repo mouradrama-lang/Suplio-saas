@@ -1,11 +1,10 @@
 import Link from "next/link";
 import ProductImage, { categoryEmoji } from "@/components/ui/product-image";
 import { formatDA, formatNumber } from "@/lib/format";
-import { categories, getSupplier } from "@/lib/demo-data";
+import { categories } from "@/lib/categories";
 import type { Product } from "@/lib/types";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const supplier = getSupplier(product.supplierSlug);
   const emoji = categoryEmoji(categories, product.categorySlug);
   return (
     <Link
@@ -24,9 +23,9 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
-        {supplier && (
+        {product.supplier && (
           <p className="mt-1 text-xs text-deep/50">
-            {supplier.name} · {supplier.wilaya}
+            {product.supplier.name} · {product.supplier.wilaya}
           </p>
         )}
         <p className="mt-2 text-base font-bold text-brand-dark">

@@ -42,9 +42,11 @@ export default function ProductImage({
       aria-hidden="true"
     >
       <span className={emojiClassName}>{categoryEmoji}</span>
-      <span className="absolute bottom-2 right-2 rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-deep">
-        {product.brand.toUpperCase()}
-      </span>
+      {product.brand && (
+        <span className="absolute bottom-2 right-2 rounded-md bg-white/85 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-deep">
+          {product.brand.toUpperCase()}
+        </span>
+      )}
     </div>
   );
 }

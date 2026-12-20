@@ -1,21 +1,17 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductImage, { categoryEmoji } from "@/components/ui/product-image";
 import { VerificationBadge, btnPrimary, Chip } from "@/components/ui/badge";
+import { categories } from "@/lib/categories";
 import {
-  categories,
-  getCategoryProducts,
-  getProduct,
-  getSupplier,
+  getProductBySlug,
+  listProducts,
   priceForQuantity,
-  products,
-} from "@/lib/demo-data";
+} from "@/lib/marketplace";
 import { formatDA, formatNumber } from "@/lib/format";
-
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -23,11 +19,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Produit introuvable" };
   return {
     title: product.name,
-    description: product.description,
+    description: product.description ?? undefined,
   };
 }
 
@@ -37,14 +33,16 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const supplier = getSupplier(product.supplierSlug);
+  const supplier = product.supplier;
   const category = categories.find((c) => c.slug === product.categorySlug);
   const emoji = categoryEmoji(categories, product.categorySlug);
-  const related = getCategoryProducts(product.categorySlug)
-    .filter((p) => p.slug !== product.slug)
+  const related = (
+    await listProducts({ categorySlug: product.categorySlug, limit: 5 })
+  )
+    .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
   return (
@@ -85,15 +83,17 @@ export default async function ProductPage({
                 {category.emoji} {category.name}
               </Chip>
             )}
-            <Chip>Réf. {product.reference}</Chip>
-            <Chip>Marque : {product.brand}</Chip>
+            {product.reference && <Chip>Réf. {product.reference}</Chip>}
+            {product.brand && <Chip>Marque : {product.brand}</Chip>}
           </div>
           <h1 className="mt-3 text-2xl font-extrabold text-deep md:text-3xl">
             {product.name}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-deep/70">
-            {product.description}
-          </p>
+          {product.description && (
+            <p className="mt-3 text-sm leading-relaxed text-deep/70">
+              {product.description}
+            </p>
+          )}
 
           <div className="mt-5 rounded-2xl border border-deep/10 bg-white p-5">
             <p className="text-sm text-deep/60">Prix de départ</p>
@@ -125,56 +125,57 @@ export default async function ProductPage({
               Se connecter pour commander
             </button>
             <p className="mt-2 text-center text-xs text-deep/50">
-              Les commandes en ligne arrivent avec l&apos;espace acheteur
-              (prochaine phase).
+              Les commandes en ligne arrivent avec la phase transactions.
             </p>
           </div>
         </div>
       </div>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-bold text-deep">
-          Tarifs dégressifs par quantité
-        </h2>
-        <div className="mt-3 overflow-hidden rounded-2xl border border-deep/10 bg-white">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-deep/10 bg-cream text-left text-xs uppercase tracking-wide text-deep/50">
-                <th className="px-5 py-3 font-semibold">Quantité</th>
-                <th className="px-5 py-3 font-semibold">
-                  Prix unitaire
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-b border-deep/5">
-                <td className="px-5 py-3 text-deep/70">À partir de 1</td>
-                <td className="px-5 py-3 font-semibold text-deep">
-                  {formatDA(product.price)}
-                </td>
-              </tr>
-              {product.tiers.map((tier) => (
-                <tr key={tier.minQuantity} className="border-b border-deep/5 last:border-0">
-                  <td className="px-5 py-3 text-deep/70">
-                    Dès {formatNumber(tier.minQuantity)}
-                  </td>
-                  <td className="px-5 py-3 font-semibold text-brand-dark">
-                    {formatDA(tier.price)}{" "}
-                    <span className="text-xs font-medium text-deep/40">
-                      (−
-                      {Math.round(
-                        (1 - priceForQuantity(product, tier.minQuantity) / product.price) *
-                          100,
-                      )}
-                      %)
-                    </span>
+      {product.tiers.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-bold text-deep">
+            Tarifs dégressifs par quantité
+          </h2>
+          <div className="mt-3 overflow-hidden rounded-2xl border border-deep/10 bg-white">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-deep/10 bg-cream text-left text-xs uppercase tracking-wide text-deep/50">
+                  <th className="px-5 py-3 font-semibold">Quantité</th>
+                  <th className="px-5 py-3 font-semibold">
+                    Prix unitaire
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-deep/5">
+                  <td className="px-5 py-3 text-deep/70">À partir de 1</td>
+                  <td className="px-5 py-3 font-semibold text-deep">
+                    {formatDA(product.price)}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                {product.tiers.map((tier) => (
+                  <tr key={tier.minQuantity} className="border-b border-deep/5 last:border-0">
+                    <td className="px-5 py-3 text-deep/70">
+                      Dès {formatNumber(tier.minQuantity)}
+                    </td>
+                    <td className="px-5 py-3 font-semibold text-brand-dark">
+                      {formatDA(tier.price)}{" "}
+                      <span className="text-xs font-medium text-deep/40">
+                        (−
+                        {Math.round(
+                          (1 - priceForQuantity(product, tier.minQuantity) / product.price) *
+                            100,
+                        )}
+                        %)
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {supplier && (
         <section className="mt-10 rounded-2xl border border-deep/10 bg-white p-6">
@@ -214,7 +215,7 @@ export default async function ProductPage({
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
             {related.map((p) => (
               <Link
-                key={p.slug}
+                key={p.id}
                 href={`/produits/${p.slug}`}
                 className="group rounded-2xl border border-deep/10 bg-white p-4 shadow-sm transition hover:shadow-md"
               >

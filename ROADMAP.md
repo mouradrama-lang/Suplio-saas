@@ -8,8 +8,8 @@ Suivi d'avancement des phases de développement.
 | 2. Fondations | Next.js + TypeScript + Tailwind, design system, composants | ✅ Terminée |
 | 3. Interface publique | Accueil, catégories, catalogue, recherche, fiches produits, fournisseurs | ✅ Terminée (données de démo) |
 | 4. Authentification | Comptes acheteurs/vendeurs, rôles, profils (Supabase Auth) | ✅ Terminée (démo) |
-| 5. Marketplace | Catalogue dynamique, gestion produits/vendeurs, recherche réelle | ⏭️ Suivante |
-| 6. Transactions | Panier multi-vendeurs, commandes + sous-commandes, COD, livraison | À venir |
+| 5. Marketplace | Catalogue dynamique, gestion produits/vendeurs, recherche réelle | ✅ Terminée (photos produits à venir) |
+| 6. Transactions | Panier multi-vendeurs, commandes + sous-commandes, COD, livraison | ⏭️ Suivante |
 | 7. Administration | Gestion utilisateurs, vérification fournisseurs, modération, stats | À venir |
 | 8. Qualité | Tests fonctionnels/sécurité/responsive, documentation, déploiement | À venir |
 | 9. Mobile | Applications Android/iOS avec Expo + React Native | À venir |

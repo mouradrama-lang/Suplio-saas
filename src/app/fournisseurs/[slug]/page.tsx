@@ -1,13 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VerificationBadge, Chip } from "@/components/ui/badge";
 import ProductCard from "@/components/product/product-card";
-import { getSupplier, getSupplierProducts, suppliers } from "@/lib/demo-data";
-
-export function generateStaticParams() {
-  return suppliers.map((supplier) => ({ slug: supplier.slug }));
-}
+import { getSupplierBySlug, listProducts } from "@/lib/marketplace";
 
 export async function generateMetadata({
   params,
@@ -15,11 +13,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supplier = getSupplier(slug);
+  const supplier = await getSupplierBySlug(slug);
   if (!supplier) return { title: "Fournisseur introuvable" };
   return {
     title: supplier.name,
-    description: supplier.description,
+    description: supplier.description || undefined,
   };
 }
 
@@ -29,10 +27,10 @@ export default async function SupplierPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supplier = getSupplier(slug);
+  const supplier = await getSupplierBySlug(slug);
   if (!supplier) notFound();
 
-  const supplierProducts = getSupplierProducts(supplier.slug);
+  const supplierProducts = await listProducts({ supplierId: supplier.id });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -62,9 +60,11 @@ export default async function SupplierPage({
           </div>
           <VerificationBadge status={supplier.verification} />
         </div>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cream/80">
-          {supplier.description}
-        </p>
+        {supplier.description && (
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cream/80">
+            {supplier.description}
+          </p>
+        )}
       </header>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export default async function SupplierPage({
         {supplierProducts.length > 0 ? (
           <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
             {supplierProducts.map((product) => (
-              <ProductCard key={product.slug} product={product} />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (

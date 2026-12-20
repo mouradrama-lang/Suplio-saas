@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { VerificationBadge } from "@/components/ui/badge";
-import { getSupplierProducts } from "@/lib/demo-data";
 import type { Supplier } from "@/lib/types";
 
 const typeColors: Record<Supplier["type"], string> = {
@@ -10,8 +9,13 @@ const typeColors: Record<Supplier["type"], string> = {
   Importateur: "bg-deep/5 text-deep/70",
 };
 
-export default function SupplierCard({ supplier }: { supplier: Supplier }) {
-  const productCount = getSupplierProducts(supplier.slug).length;
+export default function SupplierCard({
+  supplier,
+  productCount,
+}: {
+  supplier: Supplier;
+  productCount?: number;
+}) {
   return (
     <Link
       href={`/fournisseurs/${supplier.slug}`}
@@ -33,7 +37,7 @@ export default function SupplierCard({ supplier }: { supplier: Supplier }) {
         {supplier.description}
       </p>
       <p className="mt-3 text-xs font-semibold text-brand-dark">
-        {productCount > 0
+        {productCount && productCount > 0
           ? `${productCount} produit${productCount > 1 ? "s" : ""} au catalogue`
           : "Catalogue en préparation"}
       </p>

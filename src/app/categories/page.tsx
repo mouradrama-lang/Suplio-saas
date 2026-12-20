@@ -1,6 +1,9 @@
+export const dynamic = "force-dynamic";
+
 import type { Metadata } from "next";
 import CategoryCard from "@/components/product/category-card";
-import { categories } from "@/lib/demo-data";
+import { categories } from "@/lib/categories";
+import { countCategoryProducts } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Catégories",
@@ -8,7 +11,8 @@ export const metadata: Metadata = {
     "Explorez toutes les catégories de produits professionnels sur SUPLIO.",
 };
 
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  const counts = await countCategoryProducts();
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-deep">Catégories</h1>
@@ -18,7 +22,11 @@ export default function CategoriesPage() {
       </p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {categories.map((category) => (
-          <CategoryCard key={category.slug} category={category} />
+          <CategoryCard
+            key={category.slug}
+            category={category}
+            count={counts[category.slug] ?? 0}
+          />
         ))}
       </div>
     </div>

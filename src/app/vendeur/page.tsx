@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfileById, ensureProfile } from "@/lib/profiles";
-import { Chip } from "@/components/ui/badge";
+import { ensureSupplier } from "@/lib/supplier";
+import { btnPrimary, Chip } from "@/components/ui/badge";
+import { listProducts } from "@/lib/marketplace";
 
 export const metadata: Metadata = {
   title: "Mon espace fournisseur",
 };
 
 const upcoming = [
-  { emoji: "📦", label: "Mes produits" },
   { emoji: "🧾", label: "Mes commandes" },
   { emoji: "🚚", label: "Zones et frais de livraison" },
   { emoji: "📊", label: "Statistiques" },
+  { emoji: "🖼️", label: "Photos des produits" },
 ];
 
 export default async function SupplierDashboardPage() {
@@ -27,6 +30,11 @@ export default async function SupplierDashboardPage() {
   if (profile && profile.role !== "supplier" && profile.role !== "admin") {
     redirect("/acheteur");
   }
+
+  const supplier = await ensureSupplier(supabase, user, profile);
+  const products = supplier
+    ? await listProducts({ supplierId: supplier.id })
+    : [];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -67,6 +75,18 @@ export default async function SupplierDashboardPage() {
             <dd className="font-semibold text-deep">{profile?.phone || "—"}</dd>
           </div>
         </dl>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <Link href="/vendeur/produits" className={btnPrimary}>
+          📦 Gérer mes produits ({products.length})
+        </Link>
+        <Link
+          href={`/fournisseurs/${supplier?.slug ?? ""}`}
+          className="text-sm font-semibold text-brand-dark hover:underline"
+        >
+          Voir ma fiche publique →
+        </Link>
       </div>
 
       <h2 className="mt-8 text-sm font-bold text-deep">

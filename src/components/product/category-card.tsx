@@ -1,9 +1,13 @@
 import Link from "next/link";
-import { countCategoryProducts } from "@/lib/demo-data";
 import type { Category } from "@/lib/types";
 
-export default function CategoryCard({ category }: { category: Category }) {
-  const count = countCategoryProducts(category.slug);
+export default function CategoryCard({
+  category,
+  count = 0,
+}: {
+  category: Category;
+  count?: number;
+}) {
   return (
     <Link
       href={`/catalogue?categorie=${category.slug}`}

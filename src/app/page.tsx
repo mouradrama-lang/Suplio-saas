@@ -1,20 +1,29 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import SearchBar from "@/components/search/search-bar";
 import CategoryCard from "@/components/product/category-card";
 import ProductCard from "@/components/product/product-card";
 import SupplierCard from "@/components/supplier/supplier-card";
 import { btnSecondary } from "@/components/ui/badge";
+import { categories } from "@/lib/categories";
 import {
-  categories,
-  products,
-  suppliers,
-  verifiedSuppliers,
-} from "@/lib/demo-data";
+  listProducts,
+  listSuppliers,
+  countCategoryProducts,
+  countVerifiedSuppliers,
+  countAll,
+} from "@/lib/marketplace";
 import { formatNumber } from "@/lib/format";
 
-export default function HomePage() {
-  const featured = products.slice(0, 8);
-  const verified = verifiedSuppliers().slice(0, 3);
+export default async function HomePage() {
+  const [featured, verified, categoryCounts, totals] = await Promise.all([
+    listProducts({ limit: 8 }),
+    countVerifiedSuppliers(),
+    countCategoryProducts(),
+    countAll(),
+  ]);
+  const supplierCount = totals.suppliers || (await listSuppliers()).length;
 
   return (
     <div>
@@ -36,12 +45,12 @@ export default function HomePage() {
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-cream/70">
             <span>
-              <strong className="text-cream">{formatNumber(products.length)}+</strong>{" "}
+              <strong className="text-cream">{formatNumber(totals.products)}</strong>{" "}
               produits
             </span>
             <span className="hidden h-4 w-px bg-cream/25 md:block" />
             <span>
-              <strong className="text-cream">{formatNumber(suppliers.length)}</strong>{" "}
+              <strong className="text-cream">{formatNumber(supplierCount)}</strong>{" "}
               fournisseurs
             </span>
             <span className="hidden h-4 w-px bg-cream/25 md:block" />
@@ -72,7 +81,11 @@ export default function HomePage() {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {categories.map((category) => (
-            <CategoryCard key={category.slug} category={category} />
+            <CategoryCard
+              key={category.slug}
+              category={category}
+              count={categoryCounts[category.slug] ?? 0}
+            />
           ))}
         </div>
       </section>
@@ -94,11 +107,21 @@ export default function HomePage() {
             Tout le catalogue →
           </Link>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {featured.map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
-        </div>
+        {featured.length > 0 ? (
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {featured.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 rounded-2xl border border-dashed border-deep/20 bg-white p-8 text-center text-sm text-deep/60">
+            Le catalogue s&apos;ouvre dès l&apos;arrivée des premiers
+            fournisseurs. Vous êtes fournisseur ?{" "}
+            <Link href="/contact" className="font-semibold text-brand-dark">
+              Rejoignez SUPLIO
+            </Link>
+          </p>
+        )}
       </section>
 
       <section className="bg-white py-14">
@@ -120,11 +143,17 @@ export default function HomePage() {
               Tous les fournisseurs →
             </Link>
           </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {verified.map((supplier) => (
-              <SupplierCard key={supplier.slug} supplier={supplier} />
-            ))}
-          </div>
+          {verified.length > 0 ? (
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {verified.map((supplier) => (
+                <SupplierCard key={supplier.slug} supplier={supplier} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 rounded-2xl border border-dashed border-deep/20 bg-white p-8 text-center text-sm text-deep/60">
+              Les premiers fournisseurs vérifiés apparaîtront ici très bientôt.
+            </p>
+          )}
         </div>
       </section>
 
