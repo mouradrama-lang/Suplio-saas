@@ -132,8 +132,7 @@ declare
   v_order_id uuid;
   v_sub_order_id uuid;
   v_supplier_id uuid;
-  v_product public.products;
-  v_qty int;
+  v_row record;
   v_subtotal numeric(12,2);
   v_total numeric(12,2) := 0;
 begin
@@ -174,23 +173,23 @@ begin
       returning id into v_sub_order_id;
 
       v_subtotal := 0;
-      for v_product, v_qty in
-        select p, it.quantity
+      for v_row in
+        select p.*, it.quantity as qty
         from public.products p
         join jsonb_to_recordset(p_items) as it(product_id uuid, quantity int)
           on p.id = it.product_id
         where p.supplier_id = v_supplier_id
         loop
-          if v_qty < 1 then
+          if v_row.qty < 1 then
             raise exception 'INVALID_QUANTITY';
           end if;
           insert into public.order_items (
             sub_order_id, product_id, product_name, unit, price, quantity, line_total
           ) values (
-            v_sub_order_id, v_product.id, v_product.name, v_product.unit,
-            v_product.price, v_qty, v_product.price * v_qty
+            v_sub_order_id, v_row.id, v_row.name, v_row.unit,
+            v_row.price, v_row.qty, v_row.price * v_row.qty
           );
-          v_subtotal := v_subtotal + (v_product.price * v_qty);
+          v_subtotal := v_subtotal + (v_row.price * v_row.qty);
         end loop;
 
       update public.sub_orders
