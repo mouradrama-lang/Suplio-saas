@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfileById, ensureProfile } from "@/lib/profiles";
+import { btnPrimary } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Mon espace acheteur",
@@ -9,9 +11,8 @@ export const metadata: Metadata = {
 
 const upcoming = [
   { emoji: "❤️", label: "Favoris" },
-  { emoji: "🧺", label: "Panier multi-vendeurs" },
-  { emoji: "📋", label: "Mes commandes et suivi" },
   { emoji: "🔔", label: "Notifications" },
+  { emoji: "⚖️", label: "Réclamations" },
 ];
 
 export default async function BuyerDashboardPage() {
@@ -56,6 +57,15 @@ export default async function BuyerDashboardPage() {
             <dd className="font-semibold text-deep">{profile?.phone || "—"}</dd>
           </div>
         </dl>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <Link href="/acheteur/commandes" className={btnPrimary}>
+          📋 Mes commandes
+        </Link>
+        <Link href="/catalogue" className="text-sm font-semibold text-brand-dark hover:underline">
+          Continuer mes achats →
+        </Link>
       </div>
 
       <h2 className="mt-8 text-sm font-bold text-deep">

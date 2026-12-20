@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 };
 
 const upcoming = [
-  { emoji: "🧾", label: "Mes commandes" },
   { emoji: "🚚", label: "Zones et frais de livraison" },
   { emoji: "📊", label: "Statistiques" },
   { emoji: "🖼️", label: "Photos des produits" },
@@ -80,6 +79,9 @@ export default async function SupplierDashboardPage() {
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
         <Link href="/vendeur/produits" className={btnPrimary}>
           📦 Gérer mes produits ({products.length})
+        </Link>
+        <Link href="/vendeur/commandes" className={btnPrimary}>
+          🧾 Commandes reçues
         </Link>
         <Link
           href={`/fournisseurs/${supplier?.slug ?? ""}`}

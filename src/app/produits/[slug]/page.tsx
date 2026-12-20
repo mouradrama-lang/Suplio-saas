@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductImage, { categoryEmoji } from "@/components/ui/product-image";
-import { VerificationBadge, btnPrimary, Chip } from "@/components/ui/badge";
+import { VerificationBadge, Chip } from "@/components/ui/badge";
+import AddToCartButton from "@/components/product/add-to-cart";
 import { categories } from "@/lib/categories";
 import {
   getProductBySlug,
@@ -121,12 +122,22 @@ export default async function ProductPage({
                 </span>
               )}
             </p>
-            <button type="button" disabled className={`${btnPrimary} mt-4 w-full cursor-not-allowed opacity-50`}>
-              Se connecter pour commander
-            </button>
-            <p className="mt-2 text-center text-xs text-deep/50">
-              Les commandes en ligne arrivent avec la phase transactions.
-            </p>
+            <AddToCartButton
+            product={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              unit: product.unit,
+              price: product.price,
+              minOrder: product.minOrder,
+              inStock: product.inStock,
+              supplierId: supplier?.id,
+              supplierName: supplier?.name,
+            }}
+          />
+          <p className="mt-2 text-center text-xs text-deep/50">
+            Paiement à la livraison (COD) — commandes multi-vendeurs possibles.
+          </p>
           </div>
         </div>
       </div>

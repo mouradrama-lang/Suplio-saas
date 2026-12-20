@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/ui/logo";
 import AuthMenu from "@/components/auth/auth-menu";
+import { useCart } from "@/lib/cart-context";
 
 const navLinks = [
   { href: "/", label: "Accueil" },
@@ -18,6 +19,7 @@ const navLinks = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { totalCount, ready } = useCart();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -41,7 +43,29 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-2 md:flex">
+          <Link
+            href="/panier"
+            aria-label="Panier"
+            className="relative rounded-lg p-2 text-deep transition hover:bg-deep/5"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+              <path
+                d="M3 4h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 8H6"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="10" cy="20.5" r="1.3" fill="currentColor" />
+              <circle cx="17.5" cy="20.5" r="1.3" fill="currentColor" />
+            </svg>
+            {ready && totalCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-deep">
+                {totalCount}
+              </span>
+            )}
+          </Link>
           <AuthMenu />
         </div>
         <button
@@ -87,6 +111,13 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/panier"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-deep/80 hover:bg-deep/5"
+            >
+              🧺 Panier {ready && totalCount > 0 ? `(${totalCount})` : ""}
+            </Link>
             <div className="mt-2 md:hidden">
               <AuthMenu />
             </div>
